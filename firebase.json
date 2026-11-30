@@ -66,6 +66,23 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/home-page",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/home-page/",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/home-page/**",
+        "destination": "/",
+        "type": 301
+      }
     ]
   }
 }
