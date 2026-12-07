@@ -32,3 +32,7 @@ export const PUEBLOS = [
   "Huelva", "Aljaraque", "Punta Umbría", "Cartaya", "Lepe", "Isla Cristina", "Ayamonte", "Moguer",
   "Palos de la Frontera", "San Juan del Puerto", "Gibraleón", "Mazagón", "El Rompido", "Sevilla", "Toda Andalucía",
 ];
+
+// Presupuestos del CRM: el cliente los ve, acepta y firma en /aceptar/?t=…
+export const API_PRESUPUESTO =
+  process.env.NEXT_PUBLIC_PRESUPUESTO_API || "https://europe-west1-smartsonubalogictis.cloudfunctions.net/presupuesto_cliente";
