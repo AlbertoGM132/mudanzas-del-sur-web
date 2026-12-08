@@ -496,6 +496,10 @@ a.contact-line:hover { background: rgba(255, 255, 255, 0.1); transform: translat
 .thumb button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(20, 26, 51, 0.75); color: #fff; cursor: pointer; line-height: 1; }
 .thumbs.scanning .thumb::after { content: ""; position: absolute; left: 0; right: 0; height: 40%; background: linear-gradient(180deg, rgba(232, 89, 12, 0), rgba(232, 89, 12, 0.45)); border-bottom: 2px solid var(--accent); animation: scan 1.6s ease-in-out infinite; }
 .thumbs.scanning .thumb:nth-child(2n)::after { animation-delay: 0.4s; }
+.ventajas-fotos { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.9rem; color: var(--ink-2); }
+.pide-fotos { display: flex; gap: 14px; align-items: center; text-align: left; margin-top: 18px; padding: 14px 16px; border-radius: 16px; background: var(--accent-soft); }
+.pide-fotos p { margin: 2px 0 0; }
+.pide-fotos .drop-ico { flex: none; width: 44px; height: 44px; }
 .nota-ia { margin-top: 12px; font-size: 0.9rem; color: var(--ink-2); background: var(--accent-soft); padding: 10px 14px; border-radius: 12px; }
 .aviso { margin-top: 12px; font-size: 0.9rem; color: #8a4b00; background: #fff6e5; border: 1px solid #f7d9a4; padding: 10px 14px; border-radius: 12px; }
 .inventario { margin-top: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fff; overflow: hidden; }
