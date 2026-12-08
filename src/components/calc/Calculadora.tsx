@@ -69,6 +69,9 @@ export default function Calculadora() {
   const [estudio, setEstudio] = useState<Estudio | null>(null);
   // Casa completa con muy pocas cosas marcadas: ¿es todo o le faltan cosas por marcar?
   const [preguntaPocas, setPreguntaPocas] = useState(false);
+  // Fotos: no son obligatorias, pero las pedimos una vez más antes de seguir sin ellas
+  const [preguntaFotos, setPreguntaFotos] = useState(false);
+  const avisoFotos = useRef(false);
   const top = useRef<HTMLDivElement>(null);
 
   // Analítica: en qué paso está cada visita (para ver dónde se atasca la gente)
@@ -121,7 +124,7 @@ export default function Calculadora() {
       }
     }
     setFotos((x) => [...x, ...nuevas]);
-    if (nuevas.length) setIa("");
+    if (nuevas.length) { setIa(""); setPreguntaFotos(false); }
   }
 
   async function analizar() {
@@ -178,7 +181,16 @@ export default function Calculadora() {
   function siguiente() {
     const e = puedeSeguir();
     if (e) { setErr(e); return; }
+    setErr("");
     if (paso === 5) { enviar(); return; }
+    if (paso === 1 && !fotos.length && !avisoFotos.current) {
+      avisoFotos.current = true; setPreguntaFotos(true); ev("calc_sin_fotos_aviso"); return;
+    }
+    salirDePaso1();
+  }
+
+  function salirDePaso1() {
+    setPreguntaFotos(false);
     if (paso === 1 && tipo === "casa" && piezas >= 1 && piezas <= 4) {
       setPreguntaPocas(true); ev("calc_pocas", { piezas }); return;
     }
@@ -222,13 +234,13 @@ export default function Calculadora() {
           {estudio.sin_precio ? (
             <>
               <h2 className="h2" style={{ margin: "14px 0 10px" }}>{nombre}, este lo calculamos <em>a mano.</em></h2>
-              <p className="lead">Por la distancia ({estudio.km} km) preferimos prepararte el precio personalmente. Ya tenemos tus datos y tus fotos: te escribimos por WhatsApp.</p>
+              <p className="lead">Por la distancia ({estudio.km} km) preferimos prepararte el precio personalmente. Ya tenemos tus datos{fotos.length ? " y tus fotos" : ""}: te escribimos por WhatsApp.</p>
             </>
           ) : (
             <>
               <p className="muted" style={{ marginTop: 14 }}>{nombre}, tu mudanza saldría entre</p>
               <div className="precio"><span><Contador a={estudio.min!} /> €</span><i>y</i><span><Contador a={estudio.max!} /> €</span></div>
-              <p className="muted small">Precio orientativo, sin compromiso. El precio final te lo confirmamos por WhatsApp después de revisar tus fotos.</p>
+              <p className="muted small">Precio orientativo, sin compromiso. El precio final te lo confirmamos por WhatsApp {fotos.length ? "después de revisar tus fotos" : "en cuanto veamos unas fotos"}.</p>
             </>
           )}
           <dl className="resumen">
@@ -240,11 +252,21 @@ export default function Calculadora() {
             <div><dt>Ruta</dt><dd>{origen.lugar?.poblacion || "Origen"} → {destino.lugar?.poblacion || "Destino"}</dd></div>
           </dl>
           {estudio.especiales.length > 0 && <p className="aviso">⚠️ {estudio.especiales.join(", ")}: lo presupuestamos aparte cuando veamos las fotos.</p>}
+          {!fotos.length && (
+            <div className="pide-fotos">
+              <span className="drop-ico"><ICamera /></span>
+              <div>
+                <b>Mándanos 2 o 3 fotos y te confirmamos el precio antes</b>
+                <p className="muted small">Una por habitación, por WhatsApp. Es lo que más acelera tu presupuesto.</p>
+              </div>
+            </div>
+          )}
           <div className="calc-actions">
-            <a className="btn btn-wa" href={wa(texto)} target="_blank" rel="noopener noreferrer"><IWhatsApp />Confirmar por WhatsApp</a>
+            <a className="btn btn-wa" href={wa(fotos.length ? texto : texto + " Os mando unas fotos de lo que hay que llevar.")} target="_blank" rel="noopener noreferrer"
+              onClick={() => ev("calc_whatsapp", { fotos: fotos.length })}><IWhatsApp />{fotos.length ? "Confirmar por WhatsApp" : "Mandar fotos por WhatsApp"}</a>
             <Link href="/" className="btn btn-ghost">Volver al inicio</Link>
           </div>
-          <p className="legal-note">Estimación orientativa calculada automáticamente con nuestras tarifas a partir de tus fotos y datos. No es un presupuesto cerrado: puede variar si el volumen o los accesos son distintos. Hemos guardado tu solicitud y te contactamos en breve.</p>
+          <p className="legal-note">Estimación orientativa calculada automáticamente con nuestras tarifas a partir de {fotos.length ? "tus fotos y datos" : "los datos que nos has dado"}. No es un presupuesto cerrado: puede variar si el volumen o los accesos son distintos. Hemos guardado tu solicitud y te contactamos en breve.</p>
         </div>
       </div>
     );
@@ -292,8 +314,13 @@ export default function Calculadora() {
         {/* 1 · Fotos e inventario */}
         {paso === 1 && (
           <section>
-            <h2 className="h3">Haz fotos de lo que hay que llevar</h2>
-            <p className="muted small">Una o dos fotos por habitación. La IA reconoce los muebles y hace la lista; tú la corriges.</p>
+            <h2 className="h3">Haz 2 o 3 fotos de lo que hay que llevar</h2>
+            <p className="muted small">Una por habitación basta, con el móvil. La IA reconoce los muebles y te hace la lista; tú solo la corriges.</p>
+            <ul className="ventajas-fotos">
+              <li>✓ Precio más exacto, sin sorpresas el día de la mudanza</li>
+              <li>✓ Te contestamos antes: no hace falta visita</li>
+              <li>✓ No tienes que apuntar mueble por mueble</li>
+            </ul>
             <label className={`drop${fotos.length ? " con" : ""}`}>
               <input type="file" accept="image/*" multiple onChange={(e) => { anadirFotos(e.target.files); e.target.value = ""; }} />
               <span className="drop-ico"><ICamera /></span>
@@ -343,6 +370,21 @@ export default function Calculadora() {
               </div>
               {tipo === "casa" && <p className="muted small" style={{ marginTop: 10 }}>Solo llevamos y presupuestamos lo que marques aquí o nos cuentes en el comentario del último paso. Añade también cajas, lámparas o electrodomésticos si van.</p>}
             </details>
+
+            {preguntaFotos && !fotos.length && (
+              <div className="pregunta-pocas" role="alertdialog" aria-labelledby="fotos-t" aria-describedby="fotos-d">
+                <b id="fotos-t">¿Seguro que sigues sin fotos?</b>
+                <p id="fotos-d">Con 2 o 3 fotos te damos un precio mucho más ajustado y te contestamos antes. Sin fotos, casi siempre tenemos que pedírtelas después.</p>
+                <div className="pregunta-pocas-botones">
+                  <label className="btn btn-accent" style={{ position: "relative", overflow: "hidden" }}>
+                    <ICamera />Añadir fotos
+                    <input type="file" accept="image/*" multiple style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }}
+                      onChange={(e) => { ev("calc_sin_fotos_respuesta", { r: "fotos" }); anadirFotos(e.target.files); e.target.value = ""; }} />
+                  </label>
+                  <button type="button" className="btn btn-ghost" onClick={() => { ev("calc_sin_fotos_respuesta", { r: "seguir" }); salirDePaso1(); }}>Seguir sin fotos</button>
+                </div>
+              </div>
+            )}
 
             {preguntaPocas && (
               <div className="pregunta-pocas" role="alertdialog" aria-labelledby="pocas-t" aria-describedby="pocas-d">
