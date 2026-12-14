@@ -34,5 +34,9 @@ export const PUEBLOS = [
 ];
 
 // Presupuestos del CRM: el cliente los ve, acepta y firma en /aceptar/?t=…
+// Facturas del CRM: el cliente las ve y descarga en /factura/?t=…
+export const API_FACTURA =
+  process.env.NEXT_PUBLIC_FACTURA_API || "https://europe-west1-smartsonubalogictis.cloudfunctions.net/factura_cliente";
+
 export const API_PRESUPUESTO =
   process.env.NEXT_PUBLIC_PRESUPUESTO_API || "https://europe-west1-smartsonubalogictis.cloudfunctions.net/presupuesto_cliente";
